@@ -59,6 +59,25 @@ The anon key is found under **Settings > API > anon public** (the long `eyJ...` 
 
 After deploying, update your Supabase **Auth > URL Configuration** redirect URLs and your Google OAuth authorized origins to include your Vercel domain.
 
+## Connecting an Oura Ring (optional)
+
+Daily steps, sleep, resting heart rate, and HRV can be pulled from Oura's cloud API. This needs the Supabase setup above, the Vercel deployment, and an active Oura Membership.
+
+1. Create an API application at [cloud.ouraring.com/oauth/applications](https://cloud.ouraring.com/oauth/applications). Set the redirect URI to `https://<your-domain>/api/fitness/oura/callback` and request the `daily` scope.
+2. Add these environment variables in Vercel, then redeploy:
+
+```
+OURA_CLIENT_ID=...
+OURA_CLIENT_SECRET=...
+OURA_REDIRECT_URI=https://<your-domain>/api/fitness/oura/callback
+```
+
+3. In the app, open **Settings**, tap **Connect Oura**, and approve access. Tap **Sync Now** to pull the last 30 days.
+
+A daily cron (`vercel.json`) syncs at 10:00 UTC. Oura only uploads last night's sleep once you open the Oura app, so a night that was missed is picked up on the next sync.
+
+If Oura and another wearable both report the same day, the Health tab shows one row per day and prefers Oura's values.
+
 ## Importing Workout History
 
 You can import past workouts from a CSV file via **Settings > Import Workout CSV**.

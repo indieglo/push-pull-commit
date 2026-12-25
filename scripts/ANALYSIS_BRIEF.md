@@ -22,7 +22,7 @@ Paste alongside the CSV export when sharing with anyone (or any model) you'd lik
 | `blood_pressure.csv` | Manual BP readings: date, time, systolic, diastolic, pulse, notes. |
 | `weight_logs.csv` | Bodyweight + body composition. `source` distinguishes manual entries from Withings. |
 | `alcohol_logs.csv` | Daily standard-drink count (halves allowed). |
-| `fitness_daily_logs.csv` | Per-day steps / RHR / HRV / sleep minutes from connected fitness providers (currently Fitbit; Oura later). `source` field tags which provider supplied each row. |
+| `fitness_daily_logs.csv` | Per-day steps / RHR / HRV / sleep minutes from connected fitness providers (Fitbit, then Oura). `source` field tags which provider supplied each row; a date can have one row per source. |
 
 ## Data quirks to be aware of
 
@@ -34,8 +34,10 @@ Paste alongside the CSV export when sharing with anyone (or any model) you'd lik
 - **Cardio exercises** (swim, jog): no individual sets — `duration_minutes` and `distance` live on `workout_exercises` instead. `exercise_sets` is empty for these.
 - **BP**: this user considers **diastolic the primary clinically-relevant number**, systolic secondary. Diastolic is the metric to track for medication efficacy.
 - **Alcohol**: a `0` row means the user logged the day explicitly; a missing date means they didn't log. Don't assume null = zero.
-- **Sleep minutes**: total time asleep (Fitbit's `minutesAsleep` summed across main + naps for that civil date), not time in bed.
-- **HRV**: Fitbit's `dailyRmssd` in milliseconds. Only available for nights the device was worn during deep sleep.
+- **Sleep minutes**: total time asleep, not time in bed. Fitbit rows sum `minutesAsleep` across main sleep + naps for that civil date; Oura rows sum `total_sleep_duration` across the day's sleep periods.
+- **HRV**: rmssd in milliseconds. Fitbit rows use `dailyRmssd` (only nights the device was worn during deep sleep); Oura rows use `average_hrv` of the main overnight sleep.
+- **Resting HR**: Fitbit rows use Fitbit's daily resting heart rate; Oura rows use the lowest heart rate of the main overnight sleep, which usually reads lower.
+- **Fitbit vs Oura rows are not directly comparable** for HRV and resting HR (different sensors and definitions). Split trends by `source`, or treat the switch date as a new baseline.
 - **Imported history**: workouts from Aug–Nov 2025 were imported from a pre-app spreadsheet; these have weight + reps but no effort ratings or notes. Sessions from late March 2026 onward are app-native and richer.
 
 ## What's NOT in these CSVs (data the analyst should ask about)
