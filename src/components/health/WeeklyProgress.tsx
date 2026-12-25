@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TrendingDown, TrendingUp, Minus, Weight, Wine, Heart, Activity } from 'lucide-react';
 import { db } from '../../db/database';
+import { mergeFitnessLogsByDate } from '../../lib/fitness';
 
 type Direction = 'down-good' | 'up-good';
 
@@ -36,7 +37,7 @@ export function WeeklyProgress() {
   const weights = useLiveQuery(() => db.weightLogs.toArray()) ?? [];
   const alcohol = useLiveQuery(() => db.alcoholLogs.toArray()) ?? [];
   const bp = useLiveQuery(() => db.bloodPressure.toArray()) ?? [];
-  const fitness = useLiveQuery(() => db.fitnessDailyLogs.toArray()) ?? [];
+  const fitness = mergeFitnessLogsByDate(useLiveQuery(() => db.fitnessDailyLogs.toArray()) ?? []);
 
   const thisWeekStart = daysAgoISO(6); // last 7 days including today
   const priorWeekStart = daysAgoISO(13);

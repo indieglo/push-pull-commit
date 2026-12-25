@@ -197,4 +197,9 @@ export const FITNESS_PROVIDERS: FitnessProviderConfig[] = [
     displayName: 'Fitbit',
     description: 'Pull steps, sleep, resting HR, and HRV from your Fitbit account',
   },
+  {
+    name: 'oura',
+    displayName: 'Oura',
+    description: 'Pull steps, sleep, resting HR, and HRV from your Oura Ring',
+  },
 ];

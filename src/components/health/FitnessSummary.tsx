@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Activity, Heart, Moon, Zap } from 'lucide-react';
 import { db } from '../../db/database';
+import { mergeFitnessLogsByDate } from '../../lib/fitness';
 
 function formatSleep(minutes: number | null | undefined): string {
   if (minutes == null) return '—';
@@ -23,9 +24,11 @@ function formatDayShort(dateStr: string): string {
 }
 
 export function FitnessSummary() {
-  const recent = useLiveQuery(
-    () => db.fitnessDailyLogs.orderBy('date').reverse().limit(7).toArray()
+  // Over-fetch so 7 days survive after rows from different sources are merged per date.
+  const rawRecent = useLiveQuery(
+    () => db.fitnessDailyLogs.orderBy('date').reverse().limit(28).toArray()
   ) ?? [];
+  const recent = mergeFitnessLogsByDate(rawRecent).slice(0, 7);
 
   if (recent.length === 0) {
     return (
